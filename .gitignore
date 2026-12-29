@@ -1,0 +1,7 @@
+# downloaded by download.py
+weights/
+results/
+.cache/
+__pycache__/
+.pytest_cache/
+.DS_Store

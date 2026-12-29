@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-25",
+  "status": "Written after the dev languages were scored and before any test score of plan.json was read. On dev, removing language directions from the encoder itself (LIR) and CSLS gave gains as large as the second vector, so both have to be combined with it.",
+  "base": {"plain": "encoder vector", "centre": "language mean removed", "lir": "LIR with the rank already chosen on dev for this encoder", "lsar": "LSAR, rank L-1"},
+  "second": ["none", "h", "hw", "s", "sw"],
+  "scale": "as in plan.json, with the standard deviation measured on the transformed encoder vectors",
+  "kappa": "grid of plan.json, one value per base and second vector for all encoders, best dev mean",
+  "csls": "every sum is also scored with CSLS k=4",
+  "primary": "Mean over five encoders on finno and on new_unknown: lir+hw minus lir has a 95% interval above zero. Then the second vector adds something that language removal alone does not give.",
+  "secondary": ["lir+hw minus plain+hw", "lir+hw minus lir+h", "the same with CSLS", "each encoder separately", "all other test sets"],
+  "report": "Everything is reported whatever the result."
+}

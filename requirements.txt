@@ -1,0 +1,10 @@
+numpy>=1.24
+huggingface_hub
+scipy
+# the full study and examples/search.py
+torch
+transformers
+tokenizers
+pyarrow
+# tests
+pytest

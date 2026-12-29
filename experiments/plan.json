@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-25",
+  "status": "Written before any score of the bucketed n-gram vector, of the automatic scale, of LIR, LSAR or centring, of MiniLM, e5-base and BGE-M3, and of the new language groups. Known in advance: LaBSE and e5-small with an exact-vocabulary n-gram projection and a token table on the Finno-Ugric FLORES pairs, FinugorBib and Tatoeba (experiments/pair-weights). Those three test sets are therefore not untouched for these two encoders.",
+  "method": {
+    "features": "character 3-5-grams inside space-padded words, NFKC and case folding, crc32 modulo B buckets",
+    "weights": "idf * w per bucket; idf = 1 + ln((N+1)/(df+1)) over the articles of both languages; w = 2 sqrt(pa pb)/(pa + pb), add-one smoothing",
+    "vector": "each bucket has 8 signed coordinates out of D given by a hash; weighted sum, unit length",
+    "scale": "score = cos_encoder + kappa * (sd_encoder / sd_vector) * cos_vector, where sd is the standard deviation of the cosine between 2000 unrelated Wikipedia sentences of one language and 2000 of the other. Equal to an inner product of concatenated vectors.",
+    "statistics": "first 600 characters of at most 3000 Wikipedia articles per language"
+  },
+  "groups": {
+    "dev": {
+      "turkic_cyr": {"tat_Cyrl": "tt", "bak_Cyrl": "ba", "kaz_Cyrl": "kk", "kir_Cyrl": "ky"},
+      "turkic_lat": {"tur_Latn": "tr", "azj_Latn": "az", "uzn_Latn": "uz", "tuk_Latn": "tk", "crh_Latn": "crh"},
+      "romance": {"cat_Latn": "ca", "oci_Latn": "oc", "ast_Latn": "ast", "glg_Latn": "gl", "srd_Latn": "sc", "fur_Latn": "fur"}
+    },
+    "test": {
+      "finno": {"udm": "udm", "kpv": "kv", "mhr": "mhr", "mrj": "mrj", "myv": "myv", "mdf": "mdf", "rus_Cyrl": "ru"},
+      "italy": {"ita_Latn": "it", "lij_Latn": "lij", "lmo_Latn": "lmo", "vec_Latn": "vec", "scn_Latn": "scn"},
+      "indic": {"hin_Deva": "hi", "bho_Deva": "bh", "mai_Deva": "mai", "awa_Deva": "awa"},
+      "west_slavic": {"pol_Latn": "pl", "ces_Latn": "cs", "szl_Latn": "szl"},
+      "baltic": {"lvs_Latn": "lv", "lit_Latn": "lt", "ltg_Latn": "ltg"}
+    }
+  },
+  "unsupported_by_labse": ["bak_Cyrl", "crh_Latn", "oci_Latn", "ast_Latn", "srd_Latn", "fur_Latn", "udm", "kpv", "mhr", "mrj", "myv", "mdf", "lij_Latn", "lmo_Latn", "vec_Latn", "scn_Latn", "bho_Deva", "mai_Deva", "awa_Deva", "szl_Latn", "ltg_Latn"],
+  "encoders": {
+    "LaBSE": ["sentence-transformers/LaBSE", "pooler", ""],
+    "MiniLM": ["sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "mean", ""],
+    "e5-small": ["intfloat/multilingual-e5-small", "mean", "query: "],
+    "e5-base": ["intfloat/multilingual-e5-base", "mean", "query: "],
+    "BGE-M3": ["BAAI/bge-m3", "cls", ""]
+  },
+  "choices_on_dev": {
+    "data": "FLORES dev, seed 17, pairs of the three dev groups with at least one language unknown to LaBSE. No test language takes part.",
+    "kappa": [0.125, 0.25, 0.5, 1.0, 2.0],
+    "kappa_rule": "one value for all encoders, separately for each kind of second vector: best mean over encoders and pairs",
+    "buckets": [16384, 65536, 262144],
+    "bucket_rule": "smallest B within 0.1 point of the best at D=1024 with the weight",
+    "lir_rank": [1, 2, 3, 5, 10],
+    "lir_rule": "best dev mean, for the n-gram vector alone and for each encoder alone"
+  },
+  "fixed": {"D": 1024, "hits": 8, "seeds": [17, 29, 43]},
+  "comparisons": ["the same vector without w", "without w, language mean removed", "without w, LIR", "without w, LSAR with rank L-1", "token table with w (BPE 16384, 1024 dimensions)", "exact sparse n-gram similarity with and without w", "encoder alone with centring, LIR, LSAR", "CSLS k=4 on the encoder and on the sum"],
+  "tests": {
+    "finno": "FLORES-250, 15 pairs", "finno_rus": "FLORES-250, six languages with Russian",
+    "bible, fresh": "two samples of 250 FinugorBib verses, 15 pairs", "bible_rus": "six languages with Russian", "tatoeba": "Udmurt and Meadow Mari with Russian, 4000 pairs",
+    "new_unknown": "FLORES devtest, pairs of italy, indic, west_slavic, baltic with a language unknown to LaBSE", "new_known": "the remaining pairs of these groups",
+    "pool": "FLORES-250 with extra unrelated Wikipedia sentences among the candidates: 2500 per language for the 15 pairs, 100000 Russian ones for search into Russian"
+  },
+  "primary": {
+    "practice": "Encoder + weighted vector minus encoder on finno: 95% interval above zero for each of the five encoders.",
+    "weight": "On finno, mean over five encoders: weighted vector minus the best of {no w, centred, LIR, LSAR} (best by dev) has a 95% interval above zero.",
+    "transfer": "On new_unknown the gain is above zero for each encoder; on new_known no encoder loses more than 0.2 points."
+  },
+  "bootstrap": "5000 resamples of source articles, chapters or, for Tatoeba, rows",
+  "report": "All sets, encoders and variants are reported whatever the result."
+}
